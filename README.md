@@ -14,7 +14,7 @@ LiftRadar asks paid apps to email them first (miron at liftradar.eu).
 
 ## Run it
 - Locally: `npm install && node collect.mjs out` (Node 20+).
-- Free hosting: push this folder to a public GitHub repo, turn on Pages (Source: GitHub Actions), and `.github/workflows/feed.yml` runs every 30 minutes. The feed is then at `https://<user>.github.io/<repo>/live-feed.json`.
+- Free hosting: this folder is the public repo trevorsmie-1asdfsdfasdf/mapped-out-feed. `.github/workflows/feed.yml` runs every 30 minutes and force-pushes the output to the `feed-data` branch, served at `https://raw.githubusercontent.com/trevorsmie-1asdfsdfasdf/mapped-out-feed/feed-data/live-feed.json`.
 - iPhone app: set `LiftStatusService.feedURL` in `ios/MappedOut/Services/Services.swift` to that address.
 - Web preview: copy `out/live-feed.js` over the artifact's `live-feed.js` (the page can't fetch, so it only updates when republished).
 

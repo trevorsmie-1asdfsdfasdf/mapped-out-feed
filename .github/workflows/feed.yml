@@ -1,27 +1,23 @@
-# Refreshes the Mapped Out live feed every 30 minutes and publishes it with GitHub Pages (free on a public repo).
+# Refreshes the Mapped Out live feed every 30 minutes and keeps the latest copy on the feed-data branch.
+# The app reads https://raw.githubusercontent.com/<owner>/mapped-out-feed/feed-data/live-feed.json (free, public).
 name: live feed
 on:
   schedule: [{ cron: '*/30 * * * *' }]
   workflow_dispatch: {}
-permissions: { contents: write, pages: write, id-token: write }
+permissions: { contents: write }
 concurrency: { group: feed, cancel-in-progress: true }
 jobs:
   feed:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: { name: github-pages }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund liftie@4
       - run: node collect.mjs out
-      - name: Keep the latest copy on the feed-data branch
+      - name: Publish to the feed-data branch
         run: |
           cd out && git init -q -b feed-data && git add -A
           git -c user.name="feed bot" -c user.email="feed@users.noreply.github.com" commit -qm "feed $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" feed-data
-          rm -rf .git
-      - uses: actions/upload-pages-artifact@v4
-        with: { path: out }
-      - uses: actions/deploy-pages@v4
