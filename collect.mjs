@@ -96,7 +96,8 @@ export async function liftradar(r) {
   }
   if (!reps.length) return null;
   const sum = (f) => reps.reduce((a, x) => a + (f(x) || 0), 0);
-  const mtn = reps.map(x => x.snow?.mountain_cm).filter(v => v > 0), val = reps.map(x => x.snow?.valley_cm).filter(v => v != null && v >= 0);
+  // A resort reporting 0 up top has no report; leave it out of both depths.
+  const rep = reps.filter(x => x.snow?.mountain_cm > 0), mtn = rep.map(x => x.snow.mountain_cm), val = rep.map(x => x.snow.valley_cm).filter(v => v != null && v >= 0);
   const last = reps.map(x => x.snow?.last_snowfall).filter(Boolean).sort().pop() || null;
   const fresh = Math.max(0, ...reps.map(x => x.snow?.fresh_cm || 0));
   const fetched = reps.map(x => x.fetched_at || x.checked_at).filter(Boolean).sort()[0];
@@ -142,7 +143,8 @@ async function liftie(r) {
   const names = Object.keys(status); if (!names.length) return null;
   const map = matchNames(r.lifts, names.map(n => ({ name: n, status: status[n] === 'closed' ? 'closed' : status[n] === 'open' ? 'open' : 'other' })));
   const now = new Date().toISOString();
-  const open = names.filter(n => status[n] === 'open').length;
+  // Before opening time lifts read 'scheduled'; count every lift that isn't closed for the day.
+  const open = names.filter(n => status[n] !== 'closed').length;
   return { live: {
     date: dayOf(now, r.tz), asOf: now, tz: r.tz, src: desc.url ? desc.url.host + (desc.url.pathname || '') : 'https://liftie.info/',
     srcName: 'the resort (via Liftie)', closed: [], closedRuns: [],
