@@ -16,6 +16,6 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund liftie@4
       - run: node collect.mjs out
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with: { path: out }
       - uses: actions/deploy-pages@v4
