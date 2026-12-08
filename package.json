@@ -1,0 +1,1 @@
+{ "name": "mapped-out-feed", "private": true, "type": "module", "scripts": { "collect": "node collect.mjs out" }, "dependencies": { "liftie": "^4.4.2" } }
