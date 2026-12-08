@@ -3,7 +3,7 @@ name: live feed
 on:
   schedule: [{ cron: '*/30 * * * *' }]
   workflow_dispatch: {}
-permissions: { contents: read, pages: write, id-token: write }
+permissions: { contents: write, pages: write, id-token: write }
 concurrency: { group: feed, cancel-in-progress: true }
 jobs:
   feed:
@@ -16,6 +16,12 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund liftie@4
       - run: node collect.mjs out
+      - name: Keep the latest copy on the feed-data branch
+        run: |
+          cd out && git init -q -b feed-data && git add -A
+          git -c user.name="feed bot" -c user.email="feed@users.noreply.github.com" commit -qm "feed $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" feed-data
+          rm -rf .git
       - uses: actions/upload-pages-artifact@v4
         with: { path: out }
       - uses: actions/deploy-pages@v4
