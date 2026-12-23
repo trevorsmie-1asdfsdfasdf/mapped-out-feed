@@ -1,11 +1,14 @@
 # Refreshes the Mapped Out live feed every 30 minutes and keeps the latest copy on the feed-data branch.
 # The app reads https://raw.githubusercontent.com/<owner>/mapped-out-feed/feed-data/live-feed.json (free, public).
+# It also publishes the web app (site/ plus the fresh live-feed.js) to GitHub Pages:
+# https://<owner>.github.io/mapped-out-feed/ . A real web address lets Safari ask for your location.
 name: live feed
 on:
   schedule: [{ cron: '*/30 * * * *' }]
+  push: { branches: [main], paths: ['site/**', '.github/workflows/feed.yml'] }
   workflow_dispatch: {}
-permissions: { contents: write }
-concurrency: { group: feed, cancel-in-progress: true }
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: feed, cancel-in-progress: false }
 jobs:
   feed:
     runs-on: ubuntu-latest
@@ -21,3 +24,17 @@ jobs:
           cd out && git init -q -b feed-data && git add -A
           git -c user.name="feed bot" -c user.email="feed@users.noreply.github.com" commit -qm "feed $(date -u +%FT%TZ)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" feed-data
+      - name: Build the web app
+        run: |
+          mkdir pages && cp -r site/. pages/ && rm pages/build-feed.mjs
+          node site/build-feed.mjs out/live-feed.json pages/live-feed.js
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: pages }
+  pages:
+    needs: feed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
